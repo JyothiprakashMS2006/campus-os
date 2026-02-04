@@ -1,0 +1,178 @@
+.landing-page {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Matching Login Background */
+    background: linear-gradient(135deg, #f3f0fc 0%, #e6e0f5 100%);
+    padding: 32px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.landing-container {
+    display: flex;
+    width: 100%;
+    max-width: 1200px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 64px;
+}
+
+/* Left Side */
+.landing-info {
+    flex: 1;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.landing-info.fade-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.app-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: #6a3488;
+    /* Deep Purple */
+    margin-bottom: 1.5rem;
+    letter-spacing: -1px;
+}
+
+.app-description {
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: #555;
+    max-width: 500px;
+}
+
+/* Right Side */
+.role-selection {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.role-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.role-card {
+    background: #fff;
+    padding: 24px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    /* Subtle shadow */
+    border: 1px solid rgba(106, 52, 136, 0.1);
+    opacity: 0;
+    transform: translateY(50px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    position: relative;
+}
+
+/* Animation Classes */
+.role-card.pop-up {
+    animation: popUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.delay-1 {
+    animation-delay: 0.1s;
+}
+
+.delay-2 {
+    animation-delay: 0.2s;
+}
+
+.delay-3 {
+    animation-delay: 0.3s;
+}
+
+@keyframes popUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hover Effects */
+.role-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(106, 52, 136, 0.1);
+    border-color: #6a3488;
+}
+
+/* Icons */
+.icon-wrapper {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.student-icon {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.faculty-icon {
+    background: #fce7f3;
+    color: #db2777;
+}
+
+.admin-icon {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+/* Text in Cards */
+.role-card h3 {
+    margin: 0 0 4px 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.role-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #777;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .landing-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 40px;
+        padding-top: 2rem;
+    }
+
+    .landing-info {
+        align-items: center;
+    }
+
+    .app-description {
+        margin: 0 auto;
+    }
+
+    .role-cards {
+        width: 100%;
+    }
+
+    .role-card {
+        text-align: left;
+    }
+}
