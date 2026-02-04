@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Calendar, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import '../StudentDashboard.css';
 
+import { mockStudentData } from '../../data/mockData';
+
 const Attendance = () => {
+    const { attendance } = mockStudentData;
     const [percentage, setPercentage] = useState(0);
-    const targetPercentage = 82; // Updated to realistic example
+    const targetPercentage = attendance.overall; // Uses mock data
 
     useEffect(() => {
         let start = 0;
@@ -23,12 +26,7 @@ const Attendance = () => {
         return () => clearInterval(timer);
     }, []);
 
-    const subjects = [
-        { name: 'Computer Science', attended: 45, total: 50, color: '#0EA5E9' },
-        { name: 'Mathematics', attended: 40, total: 50, color: '#8B5CF6' },
-        { name: 'Physics', attended: 35, total: 45, color: '#10B981' },
-        { name: 'English', attended: 25, total: 30, color: '#F59E0B' },
-    ];
+    const subjects = attendance.subjects;
 
     return (
         <div className="content-scroll fade-in">

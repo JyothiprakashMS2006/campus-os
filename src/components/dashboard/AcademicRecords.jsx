@@ -2,21 +2,15 @@ import React from 'react';
 import { Award, Book, TrendingUp, Download } from 'lucide-react';
 import '../StudentDashboard.css';
 
-const AcademicRecords = () => {
-    const semesters = [
-        { id: 'Sem 1', gpa: 8.5, credits: 24, status: 'Completed' },
-        { id: 'Sem 2', gpa: 8.8, credits: 24, status: 'Completed' },
-        { id: 'Sem 3', gpa: 9.1, credits: 26, status: 'Completed' },
-        { id: 'Sem 4', gpa: 8.9, credits: 26, status: 'In Progress' },
-    ];
+import { mockStudentData } from '../../data/mockData';
+import { generateAcademicReport } from '../../services/reportService';
 
-    const currentGrades = [
-        { subject: 'Data Structures', grade: 'A', score: 92 },
-        { subject: 'Database Systems', grade: 'A+', score: 96 },
-        { subject: 'Operating Systems', grade: 'B+', score: 88 },
-        { subject: 'Computer Networks', grade: 'A-', score: 90 },
-        { subject: 'Software Engineering', grade: 'B', score: 82 },
-    ];
+const AcademicRecords = () => {
+    const { semesters, currentGrades } = mockStudentData;
+
+    const handleDownload = () => {
+        generateAcademicReport(mockStudentData);
+    };
 
     return (
         <div className="content-scroll fade-in">
@@ -53,7 +47,9 @@ const AcademicRecords = () => {
             <div className="section-card mt-6 slide-up-delay">
                 <div className="section-header">
                     <h2>Current Semester Performance</h2>
-                    <button className="icon-btn-small"><Download size={18} /></button>
+                    <button className="icon-btn-small" onClick={handleDownload} title="Download Academic Report">
+                        <Download size={18} />
+                    </button>
                 </div>
                 <div className="grades-grid">
                     {currentGrades.map((item, index) => (

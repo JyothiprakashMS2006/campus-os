@@ -5,25 +5,11 @@ import {
 } from 'lucide-react';
 import '../StudentDashboard.css';
 
+import { mockStudentData } from '../../data/mockData';
+
 const Profile = () => {
-    // Robust Example Data (Balu Mahi)
-    const initialData = {
-        name: "Balu Mahi",
-        rollNo: "CSE23A041",
-        dept: "Computer Science & Engineering",
-        year: "3rd Year",
-        section: "A",
-        email: "balu.mahi@campusos.edu",
-        mobile: "+91 98765 43210",
-        dob: "2004-08-12",
-        gender: "Male",
-        institution: "CampusOS Institute of Technology",
-        cgpa: 8.7,
-        attendance: 85,
-        credits: 92,
-        address: "123, Student Hostel Block B, CampusOS",
-        skills: ["React", "Python", "Data Structures", "UI/UX"]
-    };
+    // Robust Example Data (Balu Mahi) - Imported from centralized mock
+    const initialData = mockStudentData.profile;
 
     const [studentData, setStudentData] = useState(initialData);
     const [isEditing, setIsEditing] = useState(false);

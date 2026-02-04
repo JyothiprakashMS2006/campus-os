@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard,
@@ -11,18 +11,29 @@ import {
     ChevronLeft,
     ChevronRight,
     LogOut,
+    IndianRupee,
     GraduationCap,
-    Award
+    Award,
+    Clock
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationContext';
 import './StudentDashboard.css';
+import { searchData } from '../data/searchData';
+import SearchResults from './common/SearchResults';
 
 export default function StudentDashboard() {
     const [collapsed, setCollapsed] = useState(false);
     const [showReportModal, setShowReportModal] = useState(false);
-    // Get user name from AuthContext
+    // Search State
+    const [searchTerm, setSearchTerm] = useState('');
+    const [searchResults, setSearchResults] = useState({});
+    const [showSearch, setShowSearch] = useState(false);
+    const searchRef = useRef(null);
+
     // Get user name from AuthContext
     const { userData, logout } = useAuth();
+    const { unreadCount } = useNotifications();
     const navigate = useNavigate();
     const location = useLocation();
     const userName = userData?.fullName || 'Student';
@@ -35,6 +46,44 @@ export default function StudentDashboard() {
             console.error("Failed to log out", error);
         }
     };
+
+    // Search Logic
+    useEffect(() => {
+        if (searchTerm.trim() === '') {
+            setSearchResults({});
+            setShowSearch(false);
+            return;
+        }
+
+        const lowerTerm = searchTerm.toLowerCase();
+        const results = {
+            students: searchData.students.filter(s => s.name.toLowerCase().includes(lowerTerm)),
+            faculty: searchData.faculty.filter(f => f.name.toLowerCase().includes(lowerTerm)),
+            courses: searchData.courses.filter(c => c.name.toLowerCase().includes(lowerTerm)),
+        };
+        setSearchResults(results);
+        setShowSearch(true);
+    }, [searchTerm]);
+
+    const handleSearchSelect = (item) => {
+        setSearchTerm('');
+        setShowSearch(false);
+        // Navigate or action based on item type
+        console.log(`Selected: ${item.name}`);
+        // For now just close, as requested "Enhance functionality" primarily refers to finding them.
+        // Could navigate to specific report or profile.
+    };
+
+    // Click outside to close
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (searchRef.current && !searchRef.current.contains(event.target)) {
+                setShowSearch(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     return (
         <div className="dashboard-container student-theme">
@@ -63,6 +112,10 @@ export default function StudentDashboard() {
                         <BookOpen size={20} />
                         {!collapsed && <span>Academic Records</span>}
                     </NavLink>
+                    <NavLink to="/student-dashboard/fees" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                        <IndianRupee size={20} />
+                        {!collapsed && <span>Fee Details</span>}
+                    </NavLink>
                     <NavLink to="/student-dashboard/requests" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
                         <FileText size={20} />
                         {!collapsed && <span>Requests</span>}
@@ -70,6 +123,14 @@ export default function StudentDashboard() {
                     <NavLink to="/student-dashboard/certificates" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
                         <Award size={20} />
                         {!collapsed && <span>Certificates</span>}
+                    </NavLink>
+                    <NavLink to="/student-dashboard/timetable" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                        <Clock size={20} />
+                        {!collapsed && <span>Timetable</span>}
+                    </NavLink>
+                    <NavLink to="/student-dashboard/calendar" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                        <Calendar size={20} />
+                        {!collapsed && <span>Academic Calendar</span>}
                     </NavLink>
                 </nav>
 
@@ -85,14 +146,21 @@ export default function StudentDashboard() {
             <main className="main-content">
                 {/* Header */}
                 <header className="top-header">
-                    <div className="search-bar">
+                    <div className="search-bar" ref={searchRef} style={{ position: 'relative' }}>
                         <Search size={20} className="search-icon" />
-                        <input type="text" placeholder="Search students, courses, or reports..." />
+                        <input
+                            type="text"
+                            placeholder="Search students, courses, or reports..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            onFocus={() => searchTerm && setShowSearch(true)}
+                        />
+                        {showSearch && <SearchResults results={searchResults} onSelect={handleSearchSelect} />}
                     </div>
                     <div className="header-actions">
                         <button className="icon-btn" onClick={() => navigate('/student-dashboard/notifications')}>
                             <Bell size={24} />
-                            <span className="badge">3</span>
+                            {unreadCount > 0 && <span className="badge">{unreadCount}</span>}
                         </button>
                         <div className="user-profile" onClick={() => navigate('/student-dashboard/profile')}>
                             <img src={`https://ui-avatars.com/api/?name=${userName}&background=0EA5E9&color=fff`} alt="Profile" />

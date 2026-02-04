@@ -3,6 +3,13 @@ import { Download, FileText, BarChart2 } from 'lucide-react';
 
 const ReportsAnalytics = () => {
     const [isGenerating, setIsGenerating] = useState(false);
+    const [showStats, setShowStats] = useState(false);
+
+    React.useEffect(() => {
+        // Trigger animation after component mount
+        const timer = setTimeout(() => setShowStats(true), 200);
+        return () => clearTimeout(timer);
+    }, []);
 
     const handleGenerate = () => {
         setIsGenerating(true);
@@ -41,6 +48,40 @@ const ReportsAnalytics = () => {
                 </div>
             </div>
 
+
+            {/* Department Analytics */}
+            <div className="card slide-up" style={{ margin: '0 0 32px 0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                    <h2 style={{ fontSize: '1.2rem', color: '#111827', margin: 0 }}>Department Performance</h2>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#6B7280' }}>
+                        <BarChart2 size={16} /> Average GPA
+                    </div>
+                </div>
+
+                <div className="dept-stats" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    {[
+                        { name: 'Computer Science (CSE)', gpa: 8.4, color: '#0EA5E9' },
+                        { name: 'Electronics (ECE)', gpa: 7.9, color: '#8B5CF6' },
+                        { name: 'Mechanical (MECH)', gpa: 7.5, color: '#F59E0B' }
+                    ].map((dept, i) => (
+                        <div key={i} style={{ display: 'grid', gridTemplateColumns: '150px 1fr 50px', alignItems: 'center', gap: '16px' }}>
+                            <span style={{ fontWeight: 500, color: '#374151', fontSize: '0.9rem' }}>{dept.name}</span>
+                            <div style={{ height: '12px', background: '#F3F4F6', borderRadius: '6px', overflow: 'hidden' }}>
+                                <div style={{
+                                    height: '100%',
+                                    width: showStats ? `${dept.gpa * 10}%` : '0%',
+                                    background: dept.color,
+                                    borderRadius: '6px',
+                                    transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)',
+                                    transitionDelay: `${i * 150}ms`
+                                }}></div>
+                            </div>
+                            <span style={{ fontWeight: 700, color: '#111827' }}>{dept.gpa}</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
             <h2 style={{ fontSize: '1.2rem', marginBottom: '16px', color: '#111827' }}>Recent Reports</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
                 {['Student Performance - CSE', 'Attendance Summary - Jan', 'Faculty Workload - Q1'].map((report, i) => (
@@ -53,7 +94,7 @@ const ReportsAnalytics = () => {
                     </div>
                 ))}
             </div>
-        </div>
+        </div >
     );
 };
 

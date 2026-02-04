@@ -1,53 +1,75 @@
-import React, { useState, useEffect } from 'react';
-import { Bell, Info, AlertCircle } from 'lucide-react';
+import React from 'react';
+import { Bell, Info, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import '../FacultyDashboard.css';
-import { getNotifications } from '../../services/adminService';
+import { useNotifications } from '../../context/NotificationContext';
 
 const FacultyNotifications = () => {
-    const [notifications, setNotifications] = useState([]);
+    const { notifications, markAsRead, markAllAsRead, clearAll } = useNotifications();
 
-    useEffect(() => {
-        const fetchNotifs = async () => {
-            const defaults = [
-                { id: 1, title: 'Exam Schedule Published', msg: 'Mid-term schedule has been released.', time: '2 hours ago', type: 'info' },
-                { id: 2, title: 'Department Meeting', msg: 'Staff meeting at 4 PM in Conf Room.', time: '5 hours ago', type: 'alert' },
-                { id: 3, title: 'Leave Policy Update', msg: 'New leave policy effective from next month.', time: '1 day ago', type: 'info' }
-            ];
-
-            try {
-                const data = await getNotifications('faculty');
-                if (data.length > 0) {
-                    setNotifications(data);
-                } else {
-                    setNotifications(defaults);
-                }
-            } catch (error) {
-                setNotifications(defaults);
-            }
-        };
-        fetchNotifs();
-    }, []);
+    const getIcon = (type) => {
+        switch (type) {
+            case 'success': return <CheckCircle size={20} className="text-green-500" style={{ color: '#16A34A' }} />;
+            case 'error': return <XCircle size={20} className="text-red-500" style={{ color: '#DC2626' }} />;
+            case 'alert': return <AlertCircle size={20} className="text-orange-500" style={{ color: '#EA580C' }} />;
+            default: return <Info size={20} className="text-blue-500" style={{ color: '#2563EB' }} />;
+        }
+    };
 
     return (
         <div className="content-scroll fade-in">
-            <div className="page-header">
-                <h1>Notifications</h1>
+            <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                    <h1>Notifications</h1>
+                    <p>Manage alerts and updates.</p>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                    <button onClick={markAllAsRead} className="btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem' }}>Mark all read</button>
+                    <button onClick={clearAll} className="btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem' }}>Clear all</button>
+                </div>
             </div>
-            <div className="list-items">
-                {notifications.map((n) => (
-                    <div key={n.id} className="section-card slide-up" style={{ padding: '20px', marginBottom: '16px' }}>
-                        <div style={{ display: 'flex', gap: '16px' }}>
-                            <div className={`stat-icon ${n.type === 'alert' ? 'orange' : 'blue'}`} style={{ width: '40px', height: '40px' }}>
-                                {n.type === 'alert' ? <AlertCircle size={20} /> : <Info size={20} />}
-                            </div>
-                            <div>
-                                <h3 style={{ fontSize: '1rem', margin: '0 0 4px 0' }}>{n.title}</h3>
-                                <p style={{ margin: 0, color: '#4B5563' }}>{n.msg}</p>
-                                <span style={{ fontSize: '0.75rem', color: '#9CA3AF', marginTop: '8px', display: 'block' }}>{n.time}</span>
+
+            <div className="list-items" style={{ marginTop: '24px' }}>
+                {notifications.length === 0 ? (
+                    <div className="empty-state" style={{ textAlign: 'center', padding: '40px', color: '#6B7280' }}>
+                        <Bell size={48} style={{ opacity: 0.2, marginBottom: '16px' }} />
+                        <p>No new notifications</p>
+                    </div>
+                ) : (
+                    notifications.map((n) => (
+                        <div
+                            key={n.id}
+                            className="section-card slide-up"
+                            style={{
+                                padding: '20px',
+                                marginBottom: '16px',
+                                borderLeft: n.unread ? '4px solid #EA580C' : 'none',
+                                background: n.unread ? '#FFF7ED' : '#fff',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s ease'
+                            }}
+                            onClick={() => markAsRead(n.id)}
+                        >
+                            <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+                                <div style={{
+                                    minWidth: '40px', height: '40px', borderRadius: '50%',
+                                    background: n.type === 'alert' ? '#FEE2E2' : n.type === 'success' ? '#DCFCE7' : '#DBEAFE',
+                                    color: n.type === 'alert' ? '#DC2626' : n.type === 'success' ? '#16A34A' : '#2563EB',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                }}>
+                                    {getIcon(n.type)}
+                                </div>
+                                <div style={{ flex: 1 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                        <h3 style={{ fontSize: '1rem', margin: 0, fontWeight: n.unread ? 700 : 500 }}>{n.title}</h3>
+                                        <span style={{ fontSize: '0.75rem', color: '#9CA3AF' }}>{n.time}</span>
+                                    </div>
+                                    <p style={{ margin: 0, color: '#4B5563', fontSize: '0.9rem' }}>{n.message}</p>
+                                </div>
+                                {n.unread && <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#EA580C' }}></div>}
                             </div>
                         </div>
-                    </div>
-                ))}
+                    ))
+                )}
             </div>
         </div>
     );

@@ -1,17 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Bell, CheckCircle, XCircle, AlertCircle, Info, Trash2, Check } from 'lucide-react';
+import { useNotifications } from '../../context/NotificationContext';
 import '../StudentDashboard.css';
 
 const Notifications = () => {
-    // Robust Example Data
-    const [notifications, setNotifications] = useState([
-        { id: 1, type: 'success', title: 'Leave Application Approved', message: 'Your leave request for Oct 05 has been approved by the HOD.', time: '2 hours ago', unread: true },
-        { id: 2, type: 'info', title: 'New Course Material', message: 'Prof. Smith uploaded new slides for "Database Management Systems".', time: '5 hours ago', unread: true },
-        { id: 3, type: 'alert', title: 'Library Book Overdue', message: 'The book "Introduction to Algorithms" is overdue. Please return it to avoid fines.', time: '1 day ago', unread: false },
-        { id: 4, type: 'error', title: 'Out Pass Request Rejected', message: 'Your hostel out pass request was rejected. Reason: Insufficient parental consent.', time: '2 days ago', unread: false },
-        { id: 5, type: 'info', title: 'Campus Wi-Fi Maintenance', message: 'Wi-Fi services will be down for maintenance this Sunday from 2 AM to 6 AM.', time: '3 days ago', unread: false },
-        { id: 6, type: 'success', title: 'Assignment Graded', message: 'Your "Web Development - Project 1" has been graded. You scored 18/20.', time: '4 days ago', unread: false },
-    ]);
+    // Consume Global Context
+    const { notifications, markAsRead, markAllAsRead, clearAll, deleteNotification } = useNotifications();
 
     const getIcon = (type) => {
         switch (type) {
@@ -22,32 +16,12 @@ const Notifications = () => {
         }
     };
 
-    const markAsRead = (id) => {
-        setNotifications(notifications.map(n =>
-            n.id === id ? { ...n, unread: false } : n
-        ));
-    };
-
-    const deleteNotification = (id) => {
-        setNotifications(notifications.filter(n => n.id !== id));
-    };
-
-    const markAllAsRead = () => {
-        setNotifications(notifications.map(n => ({ ...n, unread: false })));
-    };
-
-    const clearAll = () => {
-        if (window.confirm('Are you sure you want to clear all notifications?')) {
-            setNotifications([]);
-        }
-    };
-
     return (
         <div className="content-scroll fade-in" style={{ paddingBottom: '40px' }}>
             <div className="page-header flex-between">
                 <div>
                     <h1>Notifications</h1>
-                    <p>Stay updated with important alerts and announcements.</p>
+                    <p>Stay updated with alerts and announcements.</p>
                 </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
                     <button onClick={markAllAsRead} className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer', background: '#F3F4F6', border: '1px solid #E5E7EB' }}>

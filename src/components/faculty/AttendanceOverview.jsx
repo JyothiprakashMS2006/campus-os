@@ -7,6 +7,13 @@ const AttendanceOverview = () => {
     const [selectedClass, setSelectedClass] = useState('');
     const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
     const [submissionStatus, setSubmissionStatus] = useState(null); // null, success
+    const [showStats, setShowStats] = useState(false);
+
+    React.useEffect(() => {
+        // Trigger animation after mount
+        const timer = setTimeout(() => setShowStats(true), 100);
+        return () => clearTimeout(timer);
+    }, []);
 
     const classes = [
         { id: 'c1', name: 'CSE - 3rd Year - Sec A', students: 60 },
@@ -85,6 +92,37 @@ const AttendanceOverview = () => {
                             <div className="stat-icon orange">
                                 <XCircle size={24} />
                             </div>
+                        </div>
+                    </div>
+
+                    <div className="section-card slide-up">
+                        <div className="section-header">
+                            <h2>Attendance Distribution</h2>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'flex-end', height: '150px', gap: '40px', paddingLeft: '10px' }}>
+                            {/* Label Y-Axis could be here but keeping it minimal */}
+                            {[
+                                { label: '< 75%', count: 12, color: '#EF4444', height: '40%' },
+                                { label: '75% - 90%', count: 45, color: '#F59E0B', height: '80%' },
+                                { label: '> 90%', count: 28, color: '#10B981', height: '60%' }
+                            ].map((bar, idx) => (
+                                <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                                    <div style={{ width: '100%', maxWidth: '60px', height: '100%', display: 'flex', alignItems: 'flex-end', background: '#F3F4F6', borderRadius: '8px' }}>
+                                        <div style={{
+                                            width: '100%',
+                                            height: showStats ? bar.height : '0%',
+                                            background: bar.color,
+                                            borderRadius: '8px',
+                                            transition: 'height 1s cubic-bezier(0.4, 0, 0.2, 1)',
+                                            transitionDelay: `${idx * 150}ms`
+                                        }}></div>
+                                    </div>
+                                    <div style={{ textAlign: 'center' }}>
+                                        <span style={{ display: 'block', fontWeight: 700, fontSize: '1.1rem' }}>{bar.count}</span>
+                                        <span style={{ fontSize: '0.8rem', color: '#6B7280' }}>{bar.label}</span>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
 
@@ -180,8 +218,9 @@ const AttendanceOverview = () => {
                         </>
                     )}
                 </div>
-            )}
-        </div>
+            )
+            }
+        </div >
     );
 };
 

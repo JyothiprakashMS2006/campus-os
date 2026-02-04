@@ -1,6 +1,6 @@
 import React from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Users, BookOpen, FileText, Calendar, GraduationCap } from 'lucide-react';
+import { Users, BookOpen, FileText, Calendar, GraduationCap, Clock } from 'lucide-react';
 import '../StudentDashboard.css';
 
 const DashboardOverview = () => {
@@ -30,8 +30,8 @@ const DashboardOverview = () => {
                 <div className="stat-card">
                     <div className="stat-info">
                         <h3>Attendance</h3>
-                        <p className="stat-value">94.2%</p>
-                        <span className="stat-trend positive">↗ +2.1% vs last month</span>
+                        <p className="stat-value">82%</p>
+                        <span className="stat-trend neutral">Avg. Attendance</span>
                     </div>
                     <div className="stat-icon purple">
                         <Users size={24} />
@@ -74,6 +74,70 @@ const DashboardOverview = () => {
 
             {/* Content Sections */}
             <div className="info-sections-grid">
+                {/* Today's Agenda */}
+                <div className="section-card">
+                    <div className="section-header">
+                        <h2>Today's Agenda</h2>
+                        <span style={{ fontSize: '0.85rem', color: '#6B7280' }}>
+                            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+                        </span>
+                    </div>
+                    <div className="list-items">
+                        {(() => {
+                            // Dynamic Agenda Logic
+                            const today = new Date();
+                            const day = today.getDay(); // 0 is Sunday, 6 is Saturday
+                            const isWeekend = day === 0 || day === 6;
+
+                            if (isWeekend) {
+                                return (
+                                    <div style={{ textAlign: 'center', padding: '40px 20px', color: '#6B7280' }}>
+                                        <div style={{ marginBottom: '10px', fontSize: '2rem' }}>🎉</div>
+                                        <p style={{ margin: 0 }}>No classes today. Enjoy your weekend!</p>
+                                    </div>
+                                );
+                            }
+
+                            const agendaItems = [
+                                {
+                                    id: 1,
+                                    title: 'Data Structures',
+                                    time: '09:00 AM',
+                                    type: 'Class',
+                                    color: 'blue'
+                                },
+                                {
+                                    id: 2,
+                                    title: 'DBMS Lab',
+                                    time: '01:00 PM',
+                                    type: 'Lab',
+                                    color: 'purple'
+                                },
+                                {
+                                    id: 3,
+                                    title: 'Operating Systems Assignment Due',
+                                    time: '11:59 PM',
+                                    type: 'Deadline',
+                                    color: 'orange'
+                                }
+                            ];
+
+                            return agendaItems.map(item => (
+                                <div key={item.id} className="list-item">
+                                    <div className={`item-icon ${item.color}-bg`}>
+                                        <Clock size={18} />
+                                    </div>
+                                    <div className="item-details">
+                                        <h4>{item.title}</h4>
+                                        <p>{item.time}</p>
+                                    </div>
+                                    <span className={`tag ${item.color}`}>{item.type}</span>
+                                </div>
+                            ));
+                        })()}
+                    </div>
+                </div>
+
                 {/* Announcements */}
                 <div className="section-card">
                     <div className="section-header">

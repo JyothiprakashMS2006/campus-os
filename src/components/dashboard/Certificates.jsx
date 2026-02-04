@@ -2,13 +2,10 @@ import React from 'react';
 import { Award, Download, Share2 } from 'lucide-react';
 import '../StudentDashboard.css';
 
+import { mockStudentData } from '../../data/mockData';
+
 const Certificates = () => {
-    const certs = [
-        { id: 1, title: 'Web Development Bootcamp', issuer: 'CampusOS Tech Club', date: 'Aug 2026' },
-        { id: 2, title: 'Participation - Hackathon 2026', issuer: 'Tech Fest Committee', date: 'Jul 2026' },
-        { id: 3, title: 'Academic Excellence Award', issuer: 'Dean\'s Office', date: 'May 2026' },
-        { id: 4, title: 'Volunteer Appreciation', issuer: 'NSS Unit', date: 'Mar 2026' },
-    ];
+    const certs = mockStudentData.certificates;
 
     return (
         <div className="content-scroll fade-in">
